@@ -1,0 +1,107 @@
+# Hugo build builds the site to docs/
+
+Source: system/ext/hugo/source/hugo-build-builds-the-site-to-docs.md
+
+Trigger: When the operator types `/hugo build`, or asks for the Hugo site to be built
+
+**Trigger:** When the operator types `/hugo build`, or asks for the Hugo site to be built
+
+**`/hugo build` builds the site in the project root, and Hugo writes it to `docs/`.** The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh build`. It runs `hugo --destination docs`. Report what Hugo printed: the pages built and the time taken. Where Hugo is not installed, the script says so and stops. Report its message, and do nothing more.
+
+**Why:** GitHub Pages can serve a site from a repository's `docs/` folder. Hugo's own default is `public/`, so the destination is named on every build.
+
+**How to apply:** on `/hugo build`, run the script from the project root, and report what it printed.
+
+# Hugo clean removes the built site
+
+Source: system/ext/hugo/source/hugo-clean-removes-the-built-site.md
+
+Trigger: When the operator types `/hugo clean`, or asks for the built Hugo site to be removed
+
+**Trigger:** When the operator types `/hugo clean`, or asks for the built Hugo site to be removed
+
+**`/hugo clean` removes `docs/` and `resources/_gen/` from the project root.** `docs/` holds the built site, and `resources/_gen/` holds the files Hugo generates, such as resized images. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh clean`. It removes nothing else. Report what it printed.
+
+**Why:** a page the site no longer builds stays in `docs/` until it is removed, since a build writes files and deletes none.
+
+**How to apply:** on `/hugo clean`, run the script from the project root, and report what it printed.
+
+# Hugo config prints the site's YAML configuration file
+
+Source: system/ext/hugo/source/hugo-config-prints-the-sites-yaml-configuration-file.md
+
+Trigger: When the operator types `/hugo config`, or asks for the Hugo site's configuration
+
+**Trigger:** When the operator types `/hugo config`, or asks for the Hugo site's configuration
+
+**`/hugo config` prints the site's YAML configuration file, `hugo.yaml`, or `config.yaml` where there is no `hugo.yaml`.** Hugo names the file `hugo.yaml`, and a site made before Hugo 0.110 names it `config.yaml`. Both are looked for in the project root. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh config`. Print the file as the script prints it, in a fenced `yaml` block, with nothing added and nothing left out. Where neither file is there, the script says so. Report its message.
+
+**Why:** the file is what the operator writes and reads. Hugo's own `hugo config` prints every setting with its default, which is not the file.
+
+**How to apply:** on `/hugo config`, run the script from the project root, and print what it printed.
+
+# Hugo publish builds, commits, and pushes after the operator approves
+
+Source: system/ext/hugo/source/hugo-publish-builds-commits-and-pushes-after-the-operator-approves.md
+
+Trigger: When the operator types `/hugo publish`, or asks for the Hugo site to be published
+
+**Trigger:** When the operator types `/hugo publish`, or asks for the Hugo site to be published
+
+**As the operator stated it:** The "/hugo publish" command should: build, commit, and push. The push requires user approval. The commit does not.
+
+**`/hugo publish` builds the site to `docs/`, and commits `docs/` on the current branch, with no question.** The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh publish`. The commit holds only `docs/`, and its subject is *Site is built*. The project's other changes stay uncommitted. Where the built site has not changed, the script makes no commit and says so. Then push nothing, and stop. Where Hugo is not installed, the script says so and stops. Report its message.
+
+**The commit is this rule's exception to the `git` package's commit question.** Typing `/hugo publish` is the operator's request for the commit. The suite does not run first, because the commit holds the built site and no code.
+
+**The push waits for the operator's approval, every time.** After the commit, ask through the selection interface whether to push the current branch, with the options *Push* and *Do not push*. On *Push*, push as the `git` package's `/push` pushes: the current branch only, to its upstream, never forced. Unattended work does not skip the question.
+
+**Why:** a push publishes the site to everyone who reads it, and cannot be taken back. The commit changes only the project's own history, and the operator asked for it by typing the command.
+
+**How to apply:** on `/hugo publish`, run the script from the project root, and report the commit it printed. Then ask *Push* or *Do not push*, and push only on *Push*.
+
+# Hugo rebuild cleans, then builds
+
+Source: system/ext/hugo/source/hugo-rebuild-cleans-then-builds.md
+
+Trigger: When the operator types `/hugo rebuild`, or asks for the Hugo site to be rebuilt
+
+**Trigger:** When the operator types `/hugo rebuild`, or asks for the Hugo site to be rebuilt
+
+**`/hugo rebuild` runs `clean`, then `build`.** The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh rebuild`. The built site in `docs/` then holds only what the site builds now. Report what it printed. Where Hugo is not installed, the clean has already run, and the script says so and stops. Report its message.
+
+**Why:** a build leaves the pages of an earlier build in place. A rebuild is the build with nothing left over.
+
+**How to apply:** on `/hugo rebuild`, run the script from the project root, and report what it printed.
+
+# Hugo start runs the server in the background, with drafts included
+
+Source: system/ext/hugo/source/hugo-start-runs-the-server-in-the-background-with-drafts-included.md
+
+Trigger: When the operator types `/hugo start`, or asks for the Hugo server to be started
+
+**Trigger:** When the operator types `/hugo start`, or asks for the Hugo server to be started
+
+**`/hugo start` runs `hugo server -D` in the background, and saves its process ID in the local directory.** `-D` includes the draft pages. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh start`. The process ID is saved in `hugo/server.pid`, and the server's output in `hugo/server.log`, in the project's local directory. That directory's `.gitignore` leaves both out of git. Report the address the script prints, `http://localhost:1313/`.
+
+**One server runs at a time.** Where the server this project started is still running, the script starts no second one and says so. Where Hugo is not installed, it says so and stops. Report its message.
+
+**Why:** a server run in the foreground holds the command until it ends, and the agent's command cannot wait on it. The saved process ID is what lets `/hugo stop` end this server and no other.
+
+**How to apply:** on `/hugo start`, run the script from the project root, and report the address it printed.
+
+# Hugo stop ends the server this project started
+
+Source: system/ext/hugo/source/hugo-stop-ends-the-server-this-project-started.md
+
+Trigger: When the operator types `/hugo stop`, or asks for the Hugo server to be stopped
+
+**Trigger:** When the operator types `/hugo stop`, or asks for the Hugo server to be stopped
+
+**`/hugo stop` ends the process whose ID `/hugo start` saved, and removes the saved ID.** Hugo has no command that stops its server. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh stop`. Where no server this project started is running, the script says so and ends nothing. Report what it printed.
+
+**Do not end a Hugo server by its name.** `pkill -f "hugo server"` ends every Hugo server on the machine, including one another project started.
+
+**Why:** the process ID names one server, the one this project started. A name matches every server.
+
+**How to apply:** on `/hugo stop`, run the script from the project root, and report what it printed.
