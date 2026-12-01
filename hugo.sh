@@ -10,6 +10,8 @@
 #   slasher/system/ext/hugo/hugo.sh start      run the server in the background, drafts included
 #   slasher/system/ext/hugo/hugo.sh stop       end the server start ran
 #   slasher/system/ext/hugo/hugo.sh publish    build, then commit docs/
+#   slasher/system/ext/hugo/hugo.sh ready <article>
+#                                              date a draft article now, and remove its draft line
 #
 # publish commits and does not push. The agent asks the operator before the push, under the
 # hugo-publish-builds-commits-and-pushes-after-the-operator-approves rule.
@@ -109,8 +111,41 @@ case $1 in
     echo "The built site is committed: $(git log -1 --format='%h %s')."
     ;;
 
+  ready)
+    article=$2
+    if [ -z "$article" ] || [ ! -f "$article" ]; then
+      echo "There is no article file at ${article:-the path given}. Give the article's path from the project root, as content/posts/some-article.md." >&2
+      exit 1
+    fi
+    # The article's front matter is the block between its first line, --- in YAML or +++ in TOML,
+    # and the next line that repeats it. A draft carries draft: true, or draft = true in TOML.
+    if ! awk 'NR == 1 { if ($0 != "---" && $0 != "+++") exit 1; delimiter = $0; next }
+      $0 == delimiter { exit 1 }
+      /^draft[[:space:]]*[:=][[:space:]]*true[[:space:]]*$/ { draft = 1; exit }
+      END { exit !draft }' "$article"; then
+      echo "$article is not a draft, so it is left unchanged."
+      exit 0
+    fi
+    # The current date and time, to the second, with the local offset written as Hugo writes it,
+    # -08:00 rather than -0800.
+    now=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([0-9][0-9]\)$/:\1/')
+    awk -v now="$now" '
+      NR == 1 { delimiter = $0; separator = (delimiter == "+++") ? " = " : ": "; print; inside = 1; next }
+      inside && $0 == delimiter {
+        if (!dated) print "date" separator now
+        inside = 0; print; next
+      }
+      inside && /^draft[[:space:]]*[:=]/ { next }
+      inside && /^date[[:space:]]*[:=]/ { print "date" separator now; dated = 1; next }
+      inside && /^publishDate[[:space:]]*[:=]/ { print "publishDate" separator now; next }
+      { print }
+    ' "$article" > "$article.ready"
+    mv "$article.ready" "$article"
+    echo "$article is ready: its date is $now, and it is no longer a draft."
+    ;;
+
   *)
-    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|start|stop|publish" >&2
+    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|start|stop|publish|ready <article>" >&2
     exit 1
     ;;
 esac
