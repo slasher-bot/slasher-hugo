@@ -7,8 +7,10 @@
 #   slasher/system/ext/hugo/hugo.sh clean      remove docs/ and resources/_gen/
 #   slasher/system/ext/hugo/hugo.sh rebuild    clean, then build
 #   slasher/system/ext/hugo/hugo.sh config     print hugo.yaml, or config.yaml
-#   slasher/system/ext/hugo/hugo.sh start      run the server in the background, drafts included
-#   slasher/system/ext/hugo/hugo.sh stop       end the server start ran
+#   slasher/system/ext/hugo/hugo.sh server start   run the server in the background, drafts included
+#   slasher/system/ext/hugo/hugo.sh server stop    end the server server start ran
+#   slasher/system/ext/hugo/hugo.sh server status  say whether it runs, and at what address
+#   slasher/system/ext/hugo/hugo.sh server         start it, or report its status where it runs
 #   slasher/system/ext/hugo/hugo.sh publish    build, then commit docs/
 #   slasher/system/ext/hugo/hugo.sh new <name>
 #                                              create content/posts/<name>.md from the site's archetype
@@ -41,6 +43,54 @@ running_pid() {
   [ -f "$pid_file" ] || return 1
   pid=$(cat "$pid_file")
   [ -n "$pid" ] && kill -0 "$pid" 2> /dev/null && printf '%s' "$pid"
+}
+
+# The address the server is at, read from the line Hugo prints when it starts, so a port Hugo
+# moved to, where 1313 was taken, is the one reported.
+server_address() {
+  sed -n 's|.*Web Server is available at \(http[^ ]*\).*|\1|p' "$server/server.log" 2>/dev/null | tail -1
+}
+
+server_status() {
+  if pid=$(running_pid); then
+    address=$(server_address)
+    echo "The Hugo server is running, as process $pid, at ${address:-an address its output in $server/server.log does not yet name}."
+  else
+    echo "No Hugo server that this project started is running."
+  fi
+}
+
+server_start() {
+  if running_pid > /dev/null; then
+    echo "The Hugo server is already running."
+    server_status
+    return 0
+  fi
+  require_hugo
+  mkdir -p "$server"
+  echo '*' > "$server/.gitignore"
+  : > "$server/server.log"
+  nohup hugo server -D > "$server/server.log" 2>&1 &
+  echo $! > "$pid_file"
+  # Hugo prints its address once the site is built. Wait for it, briefly.
+  tries=0
+  while [ -z "$(server_address)" ] && [ $tries -lt 50 ]; do
+    sleep 0.1
+    tries=$((tries + 1))
+  done
+  address=$(server_address)
+  echo "The Hugo server is running, as process $(cat "$pid_file"), at ${address:-an address not yet printed}. Its output is in $server/server.log."
+}
+
+server_stop() {
+  if pid=$(running_pid); then
+    kill "$pid"
+    rm -f "$pid_file"
+    echo "The Hugo server, process $pid, is stopped."
+  else
+    rm -f "$pid_file"
+    echo "No Hugo server that this project started is running."
+  fi
 }
 
 build() {
@@ -78,28 +128,23 @@ case $1 in
     exit 1
     ;;
 
-  start)
-    if pid=$(running_pid); then
-      echo "The Hugo server is already running, as process $pid."
-      exit 0
-    fi
-    require_hugo
-    mkdir -p "$server"
-    echo '*' > "$server/.gitignore"
-    nohup hugo server -D > "$server/server.log" 2>&1 &
-    echo $! > "$pid_file"
-    echo "The Hugo server is running, as process $!, at http://localhost:1313/. Its output is in $server/server.log."
-    ;;
-
-  stop)
-    if pid=$(running_pid); then
-      kill "$pid"
-      rm -f "$pid_file"
-      echo "The Hugo server, process $pid, is stopped."
-    else
-      rm -f "$pid_file"
-      echo "No Hugo server that this project started is running."
-    fi
+  server)
+    case $2 in
+      start) server_start ;;
+      stop) server_stop ;;
+      status) server_status ;;
+      "")
+        if running_pid > /dev/null; then
+          server_status
+        else
+          server_start
+        fi
+        ;;
+      *)
+        echo "Usage: slasher/system/ext/hugo/hugo.sh server [start|stop|status]" >&2
+        exit 1
+        ;;
+    esac
     ;;
 
   publish)
@@ -164,7 +209,7 @@ case $1 in
     ;;
 
   *)
-    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|start|stop|publish|new <name>|commit <article>" >&2
+    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|server [start|stop|status]|publish|new <name>|commit <article>" >&2
     exit 1
     ;;
 esac

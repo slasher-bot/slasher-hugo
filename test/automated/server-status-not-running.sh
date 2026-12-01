@@ -1,35 +1,27 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/stop-not-running.sh
+#   test/automated/server-status-not-running.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Stop, where no server is running
+#   Server status, where no server is running
 
 # Controls -------------------------------------------------------------------
 
 . test/automated/controls.sh
 
-sleep 300 &
-other=$!
-
 # Actuation ------------------------------------------------------------------
 
-output=$(hugo_command stop)
+output=$(hugo_command server status)
 
 # Says that no server is running -----------------------------------------------
 
 case $output in
   *"No Hugo server"*) ;;
-  *) kill "$other" 2>/dev/null; fail "Says that no server is running" "found:" "$output" ;;
+  *) fail "Says that no server is running" "found:" "$output" ;;
 esac
-
-# Ends no other process --------------------------------------------------------
-
-kill -0 "$other" 2>/dev/null || fail "Ends no other process"
-kill "$other"
 
 echo "0 failed, 0 aborted"

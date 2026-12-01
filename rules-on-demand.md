@@ -124,34 +124,72 @@ Trigger: When the operator types `/hugo rebuild`, or asks for the Hugo site to b
 
 **How to apply:** on `/hugo rebuild`, run the script from the project root, and report what it printed.
 
-# Hugo start runs the server in the background, with drafts included
+# Hugo server start runs the server in the background, with drafts included
 
-Source: system/ext/hugo/source/hugo-start-runs-the-server-in-the-background-with-drafts-included.md
+Source: system/ext/hugo/source/hugo-server-start-runs-the-server-in-the-background-with-drafts-included.md
 
-Trigger: When the operator types `/hugo start`, or asks for the Hugo server to be started
+Trigger: When the operator types `/hugo server start` or `/hstr`, or asks for the Hugo server to be started
 
-**Trigger:** When the operator types `/hugo start`, or asks for the Hugo server to be started
+**Trigger:** When the operator types `/hugo server start` or `/hstr`, or asks for the Hugo server to be started
 
-**`/hugo start` runs `hugo server -D` in the background, and saves its process ID in the local directory.** `-D` includes the draft pages. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh start`. The process ID is saved in `hugo/server.pid`, and the server's output in `hugo/server.log`, in the project's local directory. That directory's `.gitignore` leaves both out of git. Report the address the script prints, `http://localhost:1313/`.
+**`/hugo server start` runs `hugo server -D` in the background, and saves its process ID in the local directory.** `-D` includes the draft pages. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh server start`. `/hstr` is its shortcut alias. The process ID is saved in `hugo/server.pid`, and the server's output in `hugo/server.log`, in the project's local directory. That directory's `.gitignore` leaves both out of git. The script waits briefly for the address Hugo prints, and prints it, as `http://localhost:1313/`. Where port 1313 is taken, Hugo serves at another port, and that is the one printed. Report the address.
 
-**One server runs at a time.** Where the server this project started is still running, the script starts no second one and says so. Where Hugo is not installed, it says so and stops. Report its message.
+**One server runs at a time.** Where the server this project started is still running, the script starts no second one, says so, and reports its status. Where Hugo is not installed, it says so and stops. Report its message.
 
-**Why:** a server run in the foreground holds the command until it ends, and the agent's command cannot wait on it. The saved process ID is what lets `/hugo stop` end this server and no other.
+**As the engineer later stated it:** The "/hugo start" command should be changed to "/hugo server start", and the "/hugo stop" command should be changed to "/hugo server stop". "/hugo server status" says whether it's running, and prints the host address (including the port). If the command entered is "/hugo server", the server is started unless it's already running. If the server is already running, "/hugo server" does "/hugo server status". If necessary, the selection UI is used to clarify the intent of "/hugo server"
 
-**How to apply:** on `/hugo start`, run the script from the project root, and report the address it printed.
+**Why:** a server run in the foreground holds the command until it ends, and the agent's command cannot wait on it. The saved process ID is what lets `/hugo server stop` end this server and no other.
 
-# Hugo stop ends the server this project started
+**How to apply:** on `/hugo server start`, run the script from the project root, and report the address it printed.
 
-Source: system/ext/hugo/source/hugo-stop-ends-the-server-this-project-started.md
+# Hugo server starts the server, or reports its status where it runs
 
-Trigger: When the operator types `/hugo stop`, or asks for the Hugo server to be stopped
+Source: system/ext/hugo/source/hugo-server-starts-the-server-or-reports-its-status.md
 
-**Trigger:** When the operator types `/hugo stop`, or asks for the Hugo server to be stopped
+Trigger: When the operator types `/hugo server` with no subcommand, or with words that are not one of its subcommands
 
-**`/hugo stop` ends the process whose ID `/hugo start` saved, and removes the saved ID.** Hugo has no command that stops its server. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh stop`. Where no server this project started is running, the script says so and ends nothing. Report what it printed.
+**Trigger:** When the operator types `/hugo server` with no subcommand, or with words that are not one of its subcommands
+
+**A bare `/hugo server` starts the server where none runs, and reports its status where one does.** Starting is what `/hugo server start` does, under the hugo-server-start-runs-the-server-in-the-background-with-drafts-included rule. Reporting is what `/hugo server status` does, under the hugo-server-status-reports-whether-the-server-runs-and-its-address rule. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh server`. It decides which, from the saved process ID. Report what it printed.
+
+**Its subcommands are `start`, `stop`, and `status`.** Where the words after `/hugo server` are not one of them, do not guess. Ask which is meant, through the selection interface, with the three as options. Where the words say what is meant in other terms, as *restart*, put the reading to the operator through the selection interface before acting.
+
+**As the engineer later stated it:** The "/hugo start" command should be changed to "/hugo server start", and the "/hugo stop" command should be changed to "/hugo server stop". "/hugo server status" says whether it's running, and prints the host address (including the port). If the command entered is "/hugo server", the server is started unless it's already running. If the server is already running, "/hugo server" does "/hugo server status". If necessary, the selection UI is used to clarify the intent of "/hugo server"
+
+**Why:** starting the server and asking where it is are the two things the operator most often wants, and the state of the server says which is meant. A server already running needs no second one, so the status is the useful answer.
+
+**How to apply:** on a bare `/hugo server`, run the script from the project root, and report what it printed. On words that are not a subcommand, ask which is meant.
+
+# Hugo server status reports whether the server runs, and its address
+
+Source: system/ext/hugo/source/hugo-server-status-reports-whether-the-server-runs-and-its-address.md
+
+Trigger: When the operator types `/hugo server status`, or asks whether the Hugo server is running or where it is
+
+**Trigger:** When the operator types `/hugo server status`, or asks whether the Hugo server is running or where it is
+
+**`/hugo server status` says whether the server this project started is running, and where.** Where it runs, the script prints its process ID and its address with the port, as `http://localhost:1313/`. The address is read from the line Hugo prints when it starts, in `hugo/server.log` in the project's local directory, so a port Hugo moved to, where 1313 was taken, is the one reported. Where no server this project started is running, the script says so. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh server status`. Report what it printed.
+
+**As the engineer later stated it:** The "/hugo start" command should be changed to "/hugo server start", and the "/hugo stop" command should be changed to "/hugo server stop". "/hugo server status" says whether it's running, and prints the host address (including the port). If the command entered is "/hugo server", the server is started unless it's already running. If the server is already running, "/hugo server" does "/hugo server status". If necessary, the selection UI is used to clarify the intent of "/hugo server"
+
+**Why:** the operator asks where the site is served more often than they start it, and Hugo serves at another port where 1313 is taken. The address Hugo printed is the one that is true.
+
+**How to apply:** on `/hugo server status`, run the script from the project root, and report what it printed.
+
+# Hugo server stop ends the server this project started
+
+Source: system/ext/hugo/source/hugo-server-stop-ends-the-server-this-project-started.md
+
+Trigger: When the operator types `/hugo server stop` or `/hstp`, or asks for the Hugo server to be stopped
+
+**Trigger:** When the operator types `/hugo server stop` or `/hstp`, or asks for the Hugo server to be stopped
+
+**`/hugo server stop` ends the process whose ID `/hugo server start` saved, and removes the saved ID.** Hugo has no command that stops its server. The act is the package's `hugo.sh`, run from the project root: `slasher/system/ext/hugo/hugo.sh server stop`. `/hstp` is its shortcut alias. Where no server this project started is running, the script says so and ends nothing. Report what it printed.
 
 **Do not end a Hugo server by its name.** `pkill -f "hugo server"` ends every Hugo server on the machine, including one another project started.
 
+**As the engineer later stated it:** The "/hugo start" command should be changed to "/hugo server start", and the "/hugo stop" command should be changed to "/hugo server stop". "/hugo server status" says whether it's running, and prints the host address (including the port). If the command entered is "/hugo server", the server is started unless it's already running. If the server is already running, "/hugo server" does "/hugo server status". If necessary, the selection UI is used to clarify the intent of "/hugo server"
+
 **Why:** the process ID names one server, the one this project started. A name matches every server.
 
-**How to apply:** on `/hugo stop`, run the script from the project root, and report what it printed.
+**How to apply:** on `/hugo server stop`, run the script from the project root, and report what it printed.

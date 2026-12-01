@@ -1,24 +1,24 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/start-running.sh
+#   test/automated/server-start-running.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Start, where the server is already running
+#   Server start, where the server is already running
 
 # Controls -------------------------------------------------------------------
 
 . test/automated/controls.sh
 
-hugo_command start > /dev/null
+hugo_command server start > /dev/null
 pid=$(cat "$project/slasher/local/hugo/server.pid")
 
 # Actuation ------------------------------------------------------------------
 
-output=$(hugo_command start)
+output=$(hugo_command server start)
 
 # Starts no second server ------------------------------------------------------
 
