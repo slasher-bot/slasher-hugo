@@ -12,7 +12,7 @@
 #   slasher/system/ext/hugo/hugo.sh publish    build, then commit docs/
 #   slasher/system/ext/hugo/hugo.sh new <name>
 #                                              create content/posts/<name>.md from the site's archetype
-#   slasher/system/ext/hugo/hugo.sh stage <article>
+#   slasher/system/ext/hugo/hugo.sh commit <article>
 #                                              date a draft article now, and remove its draft line
 #
 # publish commits and does not push. The agent asks the operator before the push, under the
@@ -130,7 +130,7 @@ case $1 in
     echo "$article is created, as a draft."
     ;;
 
-  stage)
+  commit)
     article=$2
     if [ -z "$article" ] || [ ! -f "$article" ]; then
       echo "There is no article file at ${article:-the path given}. Give the article's path from the project root, as content/posts/some-article.md." >&2
@@ -158,13 +158,13 @@ case $1 in
       inside && /^date[[:space:]]*[:=]/ { print "date" separator now; dated = 1; next }
       inside && /^publishDate[[:space:]]*[:=]/ { print "publishDate" separator now; next }
       { print }
-    ' "$article" > "$article.staging"
-    mv "$article.staging" "$article"
-    echo "$article is staged: its date is $now, and it is no longer a draft. It goes out with the next publish."
+    ' "$article" > "$article.commit"
+    mv "$article.commit" "$article"
+    echo "$article is committed: its date is $now, and it is no longer a draft. It goes out with the next publish."
     ;;
 
   *)
-    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|start|stop|publish|new <name>|stage <article>" >&2
+    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|start|stop|publish|new <name>|commit <article>" >&2
     exit 1
     ;;
 esac

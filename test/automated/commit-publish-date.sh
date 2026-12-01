@@ -1,13 +1,13 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/stage-publish-date.sh
+#   test/automated/commit-publish-date.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Stage, where the article has a publish date
+#   Commit, where the article has a publish date
 
 # Controls -------------------------------------------------------------------
 
@@ -26,7 +26,7 @@ ARTICLE
 
 # Actuation ------------------------------------------------------------------
 
-hugo_command stage "$control_article" > /dev/null
+hugo_command commit "$control_article" > /dev/null
 
 article=$(cat "$project/$control_article")
 

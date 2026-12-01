@@ -12,7 +12,7 @@ Hugo, the static site generator, run for the site in the project root, with the 
 - **`start` runs `hugo server -D` in the background, and `stop` ends that server and no other** (`hugo-start-runs-the-server-in-the-background-with-drafts-included`, `hugo-stop-ends-the-server-this-project-started`). The server's process ID and output are kept in `hugo/`, in the project's local directory, and are not committed.
 - **`publish` builds, commits `docs/`, and pushes only after the operator approves the push** (`hugo-publish-builds-commits-and-pushes-after-the-operator-approves`). The commit needs no question. The push needs one every time.
 - **`new [<record>]` creates a progression's article, `content/posts/<name>.md`, named for the progression record, with Hugo's own `hugo new content`** (`hugo-new-creates-a-progressions-article-file`). The site's archetype fills it as a draft. An article that already exists is left unchanged.
-- **`stage [<article>]` stages a draft article for the next publish. It sets a draft article's `date`, and its `publishDate` where it has one, to the current date and time, and removes its `draft` line** (`hugo-stage-dates-a-draft-article-now-and-removes-its-draft-marker`). An article that is not a draft is left unchanged.
+- **`commit [<article>]` commits a draft article to the next publish. It sets a draft article's `date`, and its `publishDate` where it has one, to the current date and time, and removes its `draft` line** (`hugo-commit-dates-a-draft-article-now-and-removes-its-draft-marker`). An article that is not a draft is left unchanged.
 
 **It needs Hugo.** Install it with `brew install hugo`. A subcommand that runs Hugo says so and stops where it is not installed.
 

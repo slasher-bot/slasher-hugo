@@ -1,13 +1,13 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/stage-missing.sh
+#   test/automated/commit-missing.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Stage, where the article file does not exist
+#   Commit, where the article file does not exist
 
 # Controls -------------------------------------------------------------------
 
@@ -18,7 +18,7 @@ control_article="content/posts/some-missing-article.md"
 # Actuation ------------------------------------------------------------------
 
 status=0
-output=$(hugo_command stage "$control_article" 2>&1) || status=$?
+output=$(hugo_command commit "$control_article" 2>&1) || status=$?
 
 # Fails ----------------------------------------------------------------------
 

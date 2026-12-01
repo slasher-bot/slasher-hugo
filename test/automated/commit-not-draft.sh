@@ -1,13 +1,13 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/stage-not-draft.sh
+#   test/automated/commit-not-draft.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Stage, where the article is not a draft
+#   Commit, where the article is not a draft
 
 # Controls -------------------------------------------------------------------
 
@@ -26,7 +26,7 @@ control_contents=$(cat "$project/$control_article")
 
 # Actuation ------------------------------------------------------------------
 
-output=$(hugo_command stage "$control_article")
+output=$(hugo_command commit "$control_article")
 
 # Leaves the article unchanged ---------------------------------------------------
 

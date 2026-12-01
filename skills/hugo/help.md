@@ -16,7 +16,7 @@ HUGO
   /hp                              An alias of /hugo publish
   /hugo new [<record>]             Create a progression's article, as a
                                    draft. With none, the one under way
-  /hugo stage [<article>]          Stage a draft article for the next
+  /hugo commit [<article>]         Commit a draft article to the next
                                    publish: date it now, and remove its
                                    draft marker. With none, asks which
   /hugo help                       Print this command's help
