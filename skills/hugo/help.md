@@ -14,6 +14,8 @@ HUGO
   /hugo publish                    Build, commit docs/, and push after you
                                    approve the push
   /hp                              An alias of /hugo publish
+  /hugo ready <article>            Date a draft article now, and remove its
+                                   draft marker
   /hugo help                       Print this command's help
 
   The server's process ID and output are kept in hugo/, in the project's
