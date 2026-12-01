@@ -1,13 +1,13 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/ready.sh
+#   test/automated/stage.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Ready
+#   Stage
 
 # Controls -------------------------------------------------------------------
 
@@ -29,7 +29,7 @@ today=$(date +%Y-%m-%d)
 
 # Actuation ------------------------------------------------------------------
 
-hugo_command ready "$control_article" > /dev/null
+hugo_command stage "$control_article" > /dev/null
 
 article=$(cat "$project/$control_article")
 

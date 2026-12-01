@@ -10,7 +10,7 @@
 
 **An article file that already exists is left unchanged.** The script says so, and stops, and Hugo is not run.
 
-**It does not build, commit, or push.** `/hugo ready` takes the draft marker off when the article is done, and `/hugo publish` puts it out.
+**It does not build, commit, or push.** `/hugo stage` takes the draft marker off when the article is done, and `/hugo publish` puts it out.
 
 **Why:** a progression's name already names its subject, so the article takes it, and the file and the record that carries the work can be found from each other.
 
@@ -19,3 +19,4 @@
 ---
 
 Authored by Scott Bellware on Mon Nov 30 2026 at 22:03:20 PT
+Changed by Scott Bellware on Tue Dec 1 2026 at 09:58:42 PT

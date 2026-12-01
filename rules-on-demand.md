@@ -56,7 +56,7 @@ Trigger: When the operator types `/hugo new`, or asks for a progression's articl
 
 **An article file that already exists is left unchanged.** The script says so, and stops, and Hugo is not run.
 
-**It does not build, commit, or push.** `/hugo ready` takes the draft marker off when the article is done, and `/hugo publish` puts it out.
+**It does not build, commit, or push.** `/hugo stage` takes the draft marker off when the article is done, and `/hugo publish` puts it out.
 
 **Why:** a progression's name already names its subject, so the article takes it, and the file and the record that carries the work can be found from each other.
 
@@ -82,28 +82,6 @@ Trigger: When the operator types `/hugo publish`, or asks for the Hugo site to b
 
 **How to apply:** on `/hugo publish`, run the script from the project root, and report the commit it printed. Then ask *Push* or *Do not push*, and push only on *Push*.
 
-# Hugo ready dates a draft article now and removes its draft marker
-
-Source: system/ext/hugo/source/hugo-ready-dates-a-draft-article-now-and-removes-its-draft-marker.md
-
-Trigger: When the operator types `/hugo ready`, or asks for an article to be made ready
-
-**Trigger:** When the operator types `/hugo ready`, or asks for an article to be made ready
-
-**`/hugo ready [<article>]` makes a draft article ready to go out with the next publish.** It sets the article's `date` to the current date and time, to the second, with the local offset, as `2026-11-30T20:39:03-08:00`. Where the article's front matter has a `publishDate`, it sets that to the same value. It removes the `draft` line. YAML front matter, between `---` lines, and TOML front matter, between `+++` lines, are both read. The act is the package's `hugo.sh`, run from the project root, with the article's path from there: `slasher/system/ext/hugo/hugo.sh ready content/posts/the-cart.md`. Report the message it prints.
-
-**An article that is not a draft is left unchanged.** Its front matter carries no `draft: true`, or `draft = true` in TOML, so its date is already its release date. The script says so, and changes nothing. Where no file is at the path given, the script says so and stops.
-
-**It does not build, commit, or push.** `/hugo publish` puts the article out with the rest of the site.
-
-**Where no article is named, ask which one, through the selection interface.** Offer each draft under `content/`, by its path.
-
-**As the engineer later stated it:** The "/hugo ready <article>" should be "/hugo ready [<article>]"
-
-**Why:** a draft's date is the day it was started, and its release is when readers first see it. Setting the date when the draft marker comes off makes the two the same act.
-
-**How to apply:** on `/hugo ready [<article>]`, find the article, or ask which where none is named, run the script from the project root with the article's path, and report what it printed.
-
 # Hugo rebuild cleans, then builds
 
 Source: system/ext/hugo/source/hugo-rebuild-cleans-then-builds.md
@@ -117,6 +95,30 @@ Trigger: When the operator types `/hugo rebuild`, or asks for the Hugo site to b
 **Why:** a build leaves the pages of an earlier build in place. A rebuild is the build with nothing left over.
 
 **How to apply:** on `/hugo rebuild`, run the script from the project root, and report what it printed.
+
+# Hugo stage dates a draft article now and removes its draft marker
+
+Source: system/ext/hugo/source/hugo-stage-dates-a-draft-article-now-and-removes-its-draft-marker.md
+
+Trigger: When the operator types `/hugo stage`, or asks for an article to be staged for the next publish
+
+**Trigger:** When the operator types `/hugo stage`, or asks for an article to be staged for the next publish
+
+**`/hugo stage [<article>]` stages a draft article: it goes out with the next publish.** It sets the article's `date` to the current date and time, to the second, with the local offset, as `2026-11-30T20:39:03-08:00`. Where the article's front matter has a `publishDate`, it sets that to the same value. It removes the `draft` line. YAML front matter, between `---` lines, and TOML front matter, between `+++` lines, are both read. The act is the package's `hugo.sh`, run from the project root, with the article's path from there: `slasher/system/ext/hugo/hugo.sh stage content/posts/the-cart.md`. Report the message it prints.
+
+**An article that is not a draft is left unchanged.** Its front matter carries no `draft: true`, or `draft = true` in TOML, so its date is already its release date. The script says so, and changes nothing. Where no file is at the path given, the script says so and stops.
+
+**It does not build, commit, or push.** `/hugo publish` puts the article out with the rest of the site.
+
+**Where no article is named, ask which one, through the selection interface.** Offer each draft under `content/`, by its path.
+
+**As the engineer later stated it:** The "/hugo ready <article>" should be "/hugo ready [<article>]"
+
+**As the engineer later stated it:** Yes, it's "/hugo stage". Release names the article going out, and staging names the step before it, which `/hugo publish` completes.
+
+**Why:** a draft's date is the day it was started, and its release is when readers first see it. Setting the date when the draft marker comes off makes the two the same act.
+
+**How to apply:** on `/hugo stage [<article>]`, find the article, or ask which where none is named, run the script from the project root with the article's path, and report what it printed.
 
 # Hugo start runs the server in the background, with drafts included
 
