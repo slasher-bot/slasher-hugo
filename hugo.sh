@@ -10,6 +10,8 @@
 #   slasher/system/ext/hugo/hugo.sh start      run the server in the background, drafts included
 #   slasher/system/ext/hugo/hugo.sh stop       end the server start ran
 #   slasher/system/ext/hugo/hugo.sh publish    build, then commit docs/
+#   slasher/system/ext/hugo/hugo.sh new <name>
+#                                              create content/posts/<name>.md from the site's archetype
 #   slasher/system/ext/hugo/hugo.sh ready <article>
 #                                              date a draft article now, and remove its draft line
 #
@@ -111,6 +113,23 @@ case $1 in
     echo "The built site is committed: $(git log -1 --format='%h %s')."
     ;;
 
+  new)
+    name=$2
+    if [ -z "$name" ]; then
+      echo "Give the article's name, as some-article, for content/posts/some-article.md." >&2
+      exit 1
+    fi
+    article="content/posts/$name.md"
+    if [ -e "$article" ]; then
+      echo "$article already exists, so nothing is created." >&2
+      exit 1
+    fi
+    require_hugo
+    # Hugo's own command fills the file from the site's archetype, which marks it a draft.
+    hugo new content "posts/$name.md" > /dev/null
+    echo "$article is created, as a draft."
+    ;;
+
   ready)
     article=$2
     if [ -z "$article" ] || [ ! -f "$article" ]; then
@@ -145,7 +164,7 @@ case $1 in
     ;;
 
   *)
-    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|start|stop|publish|ready <article>" >&2
+    echo "Usage: slasher/system/ext/hugo/hugo.sh build|clean|rebuild|config|start|stop|publish|new <name>|ready <article>" >&2
     exit 1
     ;;
 esac
