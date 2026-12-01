@@ -8,9 +8,12 @@ HUGO
   /hugo config                     Print hugo.yaml, or config.yaml
   /hugo start                      Run the server in the background, with
                                    drafts included, at http://localhost:1313/
+  /hstr                            An alias of /hugo start
   /hugo stop                       Stop the server /hugo start ran
+  /hstp                            An alias of /hugo stop
   /hugo publish                    Build, commit docs/, and push after you
                                    approve the push
+  /hp                              An alias of /hugo publish
   /hugo help                       Print this command's help
 
   The server's process ID and output are kept in hugo/, in the project's
