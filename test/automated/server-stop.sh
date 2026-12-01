@@ -1,24 +1,24 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/stop.sh
+#   test/automated/server-stop.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Stop
+#   Server stop
 
 # Controls -------------------------------------------------------------------
 
 . test/automated/controls.sh
 
-hugo_command start > /dev/null
+hugo_command server start > /dev/null
 pid=$(cat "$project/slasher/local/hugo/server.pid")
 
 # Actuation ------------------------------------------------------------------
 
-hugo_command stop > /dev/null
+hugo_command server stop > /dev/null
 
 # Ends the server --------------------------------------------------------------
 

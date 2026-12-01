@@ -1,13 +1,13 @@
 #!/bin/sh
 # Usage:
 #
-#   test/automated/start.sh
+#   test/automated/server-start.sh
 #
 # Run from the repository root.
 set -e
 
 # Hugo
-#   Start
+#   Server start
 
 # Controls -------------------------------------------------------------------
 
@@ -15,7 +15,7 @@ set -e
 
 # Actuation ------------------------------------------------------------------
 
-hugo_command start > /dev/null
+hugo_command server start > /dev/null
 
 pid=$(cat "$project/slasher/local/hugo/server.pid" 2>/dev/null || true)
 

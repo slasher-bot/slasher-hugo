@@ -22,15 +22,21 @@ trap 'kill $(cat "$directory"/some-project/slasher/local/hugo/server.pid 2>/dev/
 export GIT_AUTHOR_NAME="some name" GIT_AUTHOR_EMAIL="some-email" GIT_COMMITTER_NAME="some name" GIT_COMMITTER_EMAIL="some-email"
 
 # A stand-in hugo records the arguments it is given. As a server it waits, as Hugo's server does,
-# and opens no port. As a build it writes one page to the directory its --destination names. As
-# hugo new content, it writes a draft to the path under content/ it is given.
+# and opens no port. It prints the address line Hugo prints, at port 1313, or at the port the
+# file port in the test's directory names, as Hugo does where 1313 is taken. As a build it writes
+# one page to the directory its --destination names. As hugo new content, it writes a draft to
+# the path under content/ it is given.
 stand_in="$directory/bin"
 arguments="$directory/arguments"
 mkdir -p "$stand_in"
 cat > "$stand_in/hugo" <<STANDIN
 #!/bin/sh
 echo "\$*" >> "$arguments"
-[ "\$1" = server ] && exec sleep 300
+if [ "\$1" = server ]; then
+  port=\$(cat "$directory/port" 2>/dev/null || echo 1313)
+  echo "Web Server is available at http://localhost:\$port/ (bind address 127.0.0.1)"
+  exec sleep 300
+fi
 if [ "\$1" = new ]; then
   mkdir -p "content/\$(dirname "\$3")"
   printf -- '---\ntitle: some title\ndraft: true\n---\n' > "content/\$3"

@@ -6,11 +6,15 @@ HUGO
   /hugo clean                      Remove docs/ and resources/_gen/
   /hugo rebuild                    Clean, then build
   /hugo config                     Print hugo.yaml, or config.yaml
-  /hugo start                      Run the server in the background, with
-                                   drafts included, at http://localhost:1313/
-  /hstr                            An alias of /hugo start
-  /hugo stop                       Stop the server /hugo start ran
-  /hstp                            An alias of /hugo stop
+  /hugo server                     Start the server, or, where it runs,
+                                   report its status
+  /hugo server start               Run the server in the background, with
+                                   drafts included, and print its address
+  /hstr                            An alias of /hugo server start
+  /hugo server stop                Stop the server /hugo server start ran
+  /hstp                            An alias of /hugo server stop
+  /hugo server status              Say whether the server runs, and its
+                                   address, with the port
   /hugo publish                    Build, commit docs/, and push after you
                                    approve the push
   /hp                              An alias of /hugo publish
