@@ -1,7 +1,7 @@
 ---
 name: hugo
 description: Build, clean, rebuild, serve, stop, or publish the project's Hugo site, print its configuration, create a progression's article, or make a draft article ready.
-argument-hint: "[build | clean | rebuild | config | start | stop | publish | new [<record>] | ready <article> | help]"
+argument-hint: "[build | clean | rebuild | config | start | stop | publish | new [<record>] | ready [<article>] | help]"
 disable-model-invocation: true
 ---
 

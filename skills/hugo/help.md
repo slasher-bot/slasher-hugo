@@ -16,8 +16,8 @@ HUGO
   /hp                              An alias of /hugo publish
   /hugo new [<record>]             Create a progression's article, as a
                                    draft. With none, the one under way
-  /hugo ready <article>            Date a draft article now, and remove its
-                                   draft marker
+  /hugo ready [<article>]          Date a draft article now, and remove its
+                                   draft marker. With none, asks which
   /hugo help                       Print this command's help
 
   The server's process ID and output are kept in hugo/, in the project's
