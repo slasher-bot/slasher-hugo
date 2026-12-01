@@ -1,7 +1,7 @@
 ---
 name: hugo
-description: Build, clean, rebuild, serve, stop, or publish the project's Hugo site, print its configuration, create a progression's article, or commit a draft article to the next publish.
-argument-hint: "[build | clean | rebuild | config | server [start | stop | status] | publish | new [<record>] | commit [<article>] | help]"
+description: Build, clean, rebuild, serve, stop, or publish the project's Hugo site, print its configuration, start an item's progression and its article, create a progression's article, or commit a draft article to the next publish.
+argument-hint: "[build | clean | rebuild | config | server [start | stop | status] | publish | start [<record>] | new [<record>] | commit [<article>] | help]"
 disable-model-invocation: true
 ---
 
@@ -18,7 +18,8 @@ The operator typed `/hugo $ARGUMENTS`.
    - `server stop`: `hugo-server-stop-ends-the-server-this-project-started`
    - `server status`: `hugo-server-status-reports-whether-the-server-runs-and-its-address`
    - `publish`: `hugo-publish-builds-commits-and-pushes-after-the-operator-approves`
+   - `start`: `hugo-start-starts-a-content-progression-for-an-item-and-creates-its-article`
    - `new`: `hugo-new-creates-a-progressions-article-file`
    - `commit`: `hugo-commit-dates-a-draft-article-now-and-removes-its-draft-marker`
-3. Where nothing was typed, ask which subcommand is meant, through the selection interface. Ask first for the group: *Build* for `build`, `rebuild`, and `clean`, *Serve* for `server start`, `server stop`, and `server status`, *Articles* for `new` and `commit`, and *Publish or configuration* for `publish` and `config`. Then ask within the group selected.
+3. Where nothing was typed, ask which subcommand is meant, through the selection interface. Ask first for the group: *Build* for `build`, `rebuild`, and `clean`, *Serve* for `server start`, `server stop`, and `server status`, *Articles* for `start`, `new`, and `commit`, and *Publish or configuration* for `publish` and `config`. Then ask within the group selected.
 4. Any other first word is not guessed at. Say it is not one of this command's subcommands, and ask which is meant, as a bare `/hugo` asks.

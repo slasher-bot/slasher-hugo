@@ -18,6 +18,9 @@ HUGO
   /hugo publish                    Build, commit docs/, and push after you
                                    approve the push
   /hp                              An alias of /hugo publish
+  /hugo start [<record>]           Start a content progression for an item,
+                                   and create its article. With none, the
+                                   item under way
   /hugo new [<record>]             Create a progression's article, as a
                                    draft. With none, the one under way
   /hugo commit [<article>]         Commit a draft article to the next
